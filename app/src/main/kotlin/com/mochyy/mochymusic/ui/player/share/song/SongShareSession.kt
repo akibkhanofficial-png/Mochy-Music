@@ -186,7 +186,9 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     // the lyrics have line timing, so they can flow with the song
     val lyricsSynced: Boolean
-        get() = lyrics.found?.let { lines -> lines.size > 1 && lines.any { it.time > 0L } } == true
+        get() = lyrics.found?.let { lines ->
+            lines.size > 1 && lines.any { it.time > 0L || !it.words.isNullOrEmpty() || !it.syllables.isNullOrEmpty() }
+        } == true
 
     val cinematic: Boolean get() = kind == SongShareKind.Lyrics && pick?.style == ShareStyle.Cinematic
 
@@ -224,11 +226,19 @@ internal class SongShareSession(val song: MediaMetadata) {
         val range = pick.range ?: return
         val first = pick.entries.getOrNull(range.first) ?: return
         val last = pick.entries.getOrNull(range.last) ?: return
-        val end = last.words?.lastOrNull()?.let { (it.endTime * 1000).toLong() }?.takeIf { it > last.time }
+        val firstStart = (first.syllables ?: first.words)
+            ?.firstOrNull { it.text.isNotBlank() }
+            ?.let { (it.startTime * 1000).toLong() }
+            ?.takeIf { it in 0L..first.time }
+            ?: first.time
+        val end = (last.syllables ?: last.words)
+            ?.lastOrNull { it.text.isNotBlank() }
+            ?.let { (it.endTime * 1000).toLong() }
+            ?.takeIf { it > last.time }
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
         // the lyrics run ahead of the song by the lyrics offset
-        setWindow(first.time - lyricsOffsetMs - LeadInMs, end - first.time + LeadInMs + LeadOutMs)
+        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
     }
 
     // pan and zoom kept so the background always covers the whole picture
