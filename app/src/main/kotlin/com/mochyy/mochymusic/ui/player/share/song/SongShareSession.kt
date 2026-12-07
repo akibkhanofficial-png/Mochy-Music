@@ -221,11 +221,7 @@ internal class SongShareSession(val song: MediaMetadata) {
             lines.size > 1 && lines.any { it.time > 0L || !it.words.isNullOrEmpty() || !it.syllables.isNullOrEmpty() }
         } == true
 
-    val cinematic: Boolean get() = kind == SongShareKind.Lyrics && pick?.style == ShareStyle.Cinematic
-
     // music only and the lyrics card have a card; cinematic words sit straight on the background
-    val hasCard: Boolean get() = !cinematic
-
     val cardTint: Color get() = cardColor ?: palette.firstOrNull() ?: Color(0xFF3A3A3C)
 
     // Keep text legible over Card Only's image/video backgrounds.
