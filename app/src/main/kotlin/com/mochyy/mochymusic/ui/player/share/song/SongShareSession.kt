@@ -41,14 +41,20 @@ internal const val ShareMaxZoom = 4f
 
 internal enum class SongShareKind { MusicOnly, Lyrics }
 
-// Background rendered inside the card when Card Only mode is enabled.
+// what fills the card itself when "Card only" removes the outer story background
 internal sealed interface CardOnlyBackground {
     data object Colour : CardOnlyBackground
+
     data object BlurredCover : CardOnlyBackground
+
+    // any video background works inside Card only too: flowing cover, moving cover, music video, or your own video
     data class Video(val source: ShareVideoSource) : CardOnlyBackground
 }
 
 internal sealed interface ShareVideoSource {
+    // the song's blurred cover swirling and liquid-warping like Apple Music's animated backdrop
+    data object LiquidCover : ShareVideoSource
+
     // a clip from the phone: where the picked part starts, how long it runs, and how long the whole video is
     data class Own(val uri: Uri, val startMs: Long, val lengthMs: Long, val durationMs: Long) : ShareVideoSource
 
@@ -58,6 +64,10 @@ internal sealed interface ShareVideoSource {
     // the album's looping animated cover
     data object AnimatedCover : ShareVideoSource
 }
+
+// true when the video comes from an external decoder/TextureView rather than Compose itself
+internal val ShareVideoSource.isTextureVideo: Boolean
+    get() = this !is ShareVideoSource.LiquidCover
 
 internal sealed interface SongBackground {
     data class Still(val background: ShareBackground) : SongBackground
@@ -142,28 +152,43 @@ internal class SongShareSession(val song: MediaMetadata) {
     // a still background makes a picture; this makes it a video with the song playing instead
     var shareAsVideo by mutableStateOf(false)
 
-    // Card Only removes the outer story canvas and keeps the card with its own background.
+    // cut away the outer 9:16 background and share just the card itself
     var cardOnly by mutableStateOf(false)
     var cardOnlyBg by mutableStateOf<CardOnlyBackground>(CardOnlyBackground.Colour)
     var cardOnlyBgTouched = false
     var cardOnlyDim by mutableFloatStateOf(0.78f)
 
+    // music only and the lyrics card have a card; cinematic words sit straight on the background
     val cinematic: Boolean get() = kind == SongShareKind.Lyrics && pick?.style == ShareStyle.Cinematic
     val hasCard: Boolean get() = !cinematic
     val isCardOnly: Boolean get() = hasCard && cardOnly
 
+    // the active video background, whether on the full canvas or inside Card only
     val activeVideoSource: ShareVideoSource?
-        get() = if (isCardOnly) (cardOnlyBg as? CardOnlyBackground.Video)?.source
-        else (background as? SongBackground.Video)?.source
+        get() = if (isCardOnly) {
+            when (val bg = cardOnlyBg) {
+                is CardOnlyBackground.Video -> when (bg.source) {
+                    ShareVideoSource.LiquidCover -> ShareVideoSource.LiquidCover
+                    ShareVideoSource.AnimatedCover -> ShareVideoSource.AnimatedCover.takeIf { animatedCover is Fetched.Found }
+                    ShareVideoSource.MusicVideo -> ShareVideoSource.MusicVideo.takeIf { musicVideo is Fetched.Found }
+                    is ShareVideoSource.Own -> bg.source
+                }
+                else -> null
+            }
+        } else {
+            (background as? SongBackground.Video)?.source
+        }
 
     val hasVideoBackground: Boolean get() = activeVideoSource != null
+
     val isVideo: Boolean get() = hasVideoBackground || shareAsVideo
 
     fun toggleCardOnly(on: Boolean) {
         if (on && !cardOnly && !cardOnlyBgTouched) {
-            (background as? SongBackground.Video)?.let { video ->
-                cardOnlyBg = CardOnlyBackground.Video(video.source)
-                cardOnlyDim = video.dim
+            // Carry an already-chosen video background straight into Card only on first toggle
+            (background as? SongBackground.Video)?.let { v ->
+                cardOnlyBg = CardOnlyBackground.Video(v.source)
+                cardOnlyDim = v.dim
             }
         }
         cardOnly = on
@@ -221,10 +246,9 @@ internal class SongShareSession(val song: MediaMetadata) {
             lines.size > 1 && lines.any { it.time > 0L || !it.words.isNullOrEmpty() || !it.syllables.isNullOrEmpty() }
         } == true
 
-    // music only and the lyrics card have a card; cinematic words sit straight on the background
     val cardTint: Color get() = cardColor ?: palette.firstOrNull() ?: Color(0xFF3A3A3C)
 
-    // Keep text legible over Card Only's image/video backgrounds.
+    // dark words on a light solid/opaque card, white over blurred/animated covers and dark cards
     val cardInk: Color
         get() = when {
             isCardOnly && cardOnlyBg != CardOnlyBackground.Colour -> Color.White
