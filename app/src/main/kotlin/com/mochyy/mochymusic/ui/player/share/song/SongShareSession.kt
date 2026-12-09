@@ -41,6 +41,13 @@ internal const val ShareMaxZoom = 4f
 
 internal enum class SongShareKind { MusicOnly, Lyrics }
 
+// Background rendered inside the card when Card Only mode is enabled.
+internal sealed interface CardOnlyBackground {
+    data object Colour : CardOnlyBackground
+    data object BlurredCover : CardOnlyBackground
+    data class Video(val source: ShareVideoSource) : CardOnlyBackground
+}
+
 internal sealed interface ShareVideoSource {
     // a clip from the phone: where the picked part starts, how long it runs, and how long the whole video is
     data class Own(val uri: Uri, val startMs: Long, val lengthMs: Long, val durationMs: Long) : ShareVideoSource
@@ -135,8 +142,32 @@ internal class SongShareSession(val song: MediaMetadata) {
     // a still background makes a picture; this makes it a video with the song playing instead
     var shareAsVideo by mutableStateOf(false)
 
-    val hasVideoBackground: Boolean get() = background is SongBackground.Video
+    // Card Only removes the outer story canvas and keeps the card with its own background.
+    var cardOnly by mutableStateOf(false)
+    var cardOnlyBg by mutableStateOf<CardOnlyBackground>(CardOnlyBackground.Colour)
+    var cardOnlyBgTouched = false
+    var cardOnlyDim by mutableFloatStateOf(0.78f)
+
+    val cinematic: Boolean get() = kind == SongShareKind.Lyrics && pick?.style == ShareStyle.Cinematic
+    val hasCard: Boolean get() = !cinematic
+    val isCardOnly: Boolean get() = hasCard && cardOnly
+
+    val activeVideoSource: ShareVideoSource?
+        get() = if (isCardOnly) (cardOnlyBg as? CardOnlyBackground.Video)?.source
+        else (background as? SongBackground.Video)?.source
+
+    val hasVideoBackground: Boolean get() = activeVideoSource != null
     val isVideo: Boolean get() = hasVideoBackground || shareAsVideo
+
+    fun toggleCardOnly(on: Boolean) {
+        if (on && !cardOnly && !cardOnlyBgTouched) {
+            (background as? SongBackground.Video)?.let { video ->
+                cardOnlyBg = CardOnlyBackground.Video(video.source)
+                cardOnlyDim = video.dim
+            }
+        }
+        cardOnly = on
+    }
 
     // only a video share has a song to hear; a picture stays quiet and leaves the app's own music alone
     val previewPlays: Boolean get() = isVideo && previewWanted && onScreen
@@ -186,18 +217,21 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     // the lyrics have line timing, so they can flow with the song
     val lyricsSynced: Boolean
-        get() = lyrics.found?.let { lines -> lines.size > 1 && lines.any { it.time > 0L } } == true
-
-    val cinematic: Boolean get() = kind == SongShareKind.Lyrics && pick?.style == ShareStyle.Cinematic
+        get() = lyrics.found?.let { lines ->
+            lines.size > 1 && lines.any { it.time > 0L || !it.words.isNullOrEmpty() || !it.syllables.isNullOrEmpty() }
+        } == true
 
     // music only and the lyrics card have a card; cinematic words sit straight on the background
-    val hasCard: Boolean get() = !cinematic
-
     val cardTint: Color get() = cardColor ?: palette.firstOrNull() ?: Color(0xFF3A3A3C)
 
-    // dark words on a light card, white everywhere else
+    // Keep text legible over Card Only's image/video backgrounds.
     val cardInk: Color
-        get() = if (cardOpacity > 0.5f && cardTint.luminance() > 0.55f) Color(0xFF111111) else Color.White
+        get() = when {
+            isCardOnly && cardOnlyBg != CardOnlyBackground.Colour -> Color.White
+            isCardOnly -> if (cardTint.luminance() > 0.55f) Color(0xFF111111) else Color.White
+            cardOpacity > 0.5f && cardTint.luminance() > 0.55f -> Color(0xFF111111)
+            else -> Color.White
+        }
 
     // the cinematic words: dark on a light plain colour, white on everything else
     val wordsInk: Color
@@ -224,11 +258,19 @@ internal class SongShareSession(val song: MediaMetadata) {
         val range = pick.range ?: return
         val first = pick.entries.getOrNull(range.first) ?: return
         val last = pick.entries.getOrNull(range.last) ?: return
-        val end = last.words?.lastOrNull()?.let { (it.endTime * 1000).toLong() }?.takeIf { it > last.time }
+        val firstStart = (first.syllables ?: first.words)
+            ?.firstOrNull { it.text.isNotBlank() }
+            ?.let { (it.startTime * 1000).toLong() }
+            ?.takeIf { it in 0L..first.time }
+            ?: first.time
+        val end = (last.syllables ?: last.words)
+            ?.lastOrNull { it.text.isNotBlank() }
+            ?.let { (it.endTime * 1000).toLong() }
+            ?.takeIf { it > last.time }
             ?: pick.entries.getOrNull(range.last + 1)?.time?.takeIf { it > last.time }
             ?: (last.time + 4_000L)
         // the lyrics run ahead of the song by the lyrics offset
-        setWindow(first.time - lyricsOffsetMs - LeadInMs, end - first.time + LeadInMs + LeadOutMs)
+        setWindow(firstStart - lyricsOffsetMs - LeadInMs, end - firstStart + LeadInMs + LeadOutMs)
     }
 
     // pan and zoom kept so the background always covers the whole picture
