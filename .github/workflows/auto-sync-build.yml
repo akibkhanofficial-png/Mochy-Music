@@ -1,43 +1,27 @@
-name: Auto-sync Mochy and build Melody Sterm
+name: Build Melody Sterm safely
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/auto-sync-build.yml"
   schedule:
     - cron: "17 3 * * *"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  sync:
-    name: Sync upstream into Melody Sterm
+  build:
+    name: Build Melody Sterm from custom-sound-tuning
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Melody Sterm branch
         uses: actions/checkout@v5
         with:
           ref: custom-sound-tuning
-          fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Merge latest Mochy source safely
-        run: |
-          git remote add upstream https://github.com/realidkroo/Mochy-Music.git
-          git fetch upstream main
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git merge --no-edit upstream/main
-          git push origin HEAD:custom-sound-tuning
-
-  build:
-    name: Build updated Melody Sterm APK
-    needs: sync
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout updated Melody Sterm branch
-        uses: actions/checkout@v5
-        with:
-          ref: custom-sound-tuning
+          fetch-depth: 1
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -74,7 +58,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK
+      - name: Build Melody Sterm Debug APK
         env:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
@@ -86,9 +70,10 @@ jobs:
         run: |
           ./gradlew assembleUniversalGmsDebug --no-configuration-cache --console=plain --warning-mode summary
 
-      - name: Upload updated APK
+      - name: Upload Melody Sterm APK
         uses: actions/upload-artifact@v4
         with:
-          name: melody-sterm-universal-gms-debug
+          name: melody-sterm-validation-apk
           path: app/build/outputs/apk/universalGms/debug/*.apk
+          if-no-files-found: error
           retention-days: 7
