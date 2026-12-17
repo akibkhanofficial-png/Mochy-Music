@@ -313,6 +313,9 @@ fun requestInstallPermission(context: Context) {
     }
 }
 
+fun isUpdateApkVerified(context: Context, apk: File): Boolean =
+    ApkVerifier.verifyUpdateApk(context, apk)
+
 fun installApk(context: Context, apk: File): Boolean {
     if (!ApkVerifier.verifyUpdateApk(context, apk)) return false
     if (!canInstallPackages(context)) {
