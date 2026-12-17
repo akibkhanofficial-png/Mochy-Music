@@ -15,7 +15,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Security checks for Mochy's self-updater:
+ * Security checks for Melody Sterm's in-app updater:
  *  - Restricts APK downloads and every HTTP redirect hop to HTTPS on official GitHub release hosts.
  *  - Stores downloaded APKs strictly inside private app cache (`cacheDir/updates`), preventing
  *    world-writable external-storage TOCTOU APK swaps.
@@ -53,7 +53,7 @@ object ApkVerifier {
             .trimStart('.')
             .take(120)
         val withExt = when {
-            base.isEmpty() -> "mochy-update.apk"
+            base.isEmpty() -> "melody-sterm-update.apk"
             base.endsWith(".apk", ignoreCase = true) -> base
             else -> "$base.apk"
         }
@@ -63,7 +63,7 @@ object ApkVerifier {
         return file
     }
 
-    /** True only for HTTPS URLs pointing at Mochy's official GitHub release hosts. */
+    /** True only for HTTPS URLs pointing at Melody Sterm's official GitHub release hosts. */
     fun isAllowedUpdateUrl(url: String, allowNightlyLink: Boolean = false): Boolean {
         val parsed = url.trim().toHttpUrlOrNull() ?: return false
         if (!parsed.isHttps) return false
@@ -107,7 +107,7 @@ object ApkVerifier {
                 connectTimeout = connectTimeoutMs
                 readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "mochy-android")
+                setRequestProperty("User-Agent", "melody-sterm-android")
             }
             val code = conn.responseCode
             if (code in listOf(301, 302, 303, 307, 308)) {

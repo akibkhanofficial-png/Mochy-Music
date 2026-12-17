@@ -264,12 +264,7 @@ suspend fun downloadApk(
         }
         if (target.exists()) target.delete()
 
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "mochy-android")
-        }
+        val connection = ApkVerifier.openVerifiedConnection(url, allowNightlyLink = release.isNightly)
         val total = release.apkSizeBytes.takeIf { it > 0 }
             ?: connection.contentLengthLong.takeIf { it > 0 }
             ?: -1L
@@ -293,7 +288,7 @@ suspend fun downloadApk(
 }
 
 fun apkFileFor(context: Context, release: GithubRelease): File =
-    File(context.cacheDir, release.apkName ?: "mochy-update.apk")
+    ApkVerifier.safeApkFile(context, release.apkName)
 
 fun isDownloaded(context: Context, release: GithubRelease): Boolean {
     val f = apkFileFor(context, release)
@@ -318,7 +313,11 @@ fun requestInstallPermission(context: Context) {
     }
 }
 
+fun isUpdateApkVerified(context: Context, apk: File): Boolean =
+    ApkVerifier.verifyUpdateApk(context, apk)
+
 fun installApk(context: Context, apk: File): Boolean {
+    if (!ApkVerifier.verifyUpdateApk(context, apk)) return false
     if (!canInstallPackages(context)) {
         requestInstallPermission(context)
         return false
