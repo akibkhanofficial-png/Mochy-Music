@@ -1,6 +1,7 @@
 package com.mochyy.mochymusic.ui.screens.settings
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,7 +48,20 @@ fun CustomFontsScreen(navController: NavController) {
         if (uri != null) scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val displayName = uri.lastPathSegment.orEmpty().substringAfterLast('/').substringAfterLast(':')
+                    val providerName = context.contentResolver.query(
+                        uri,
+                        arrayOf(OpenableColumns.DISPLAY_NAME),
+                        null,
+                        null,
+                        null,
+                    )?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                            if (nameIndex >= 0) cursor.getString(nameIndex) else null
+                        } else null
+                    }
+                    val displayName = providerName?.takeIf(String::isNotBlank)
+                        ?: uri.lastPathSegment.orEmpty().substringAfterLast('/').substringAfterLast(':')
                     require(isSupportedFontName(displayName)) { "Choose a .ttf or .otf font file" }
                     val folder = File(context.filesDir, "custom-fonts").apply { mkdirs() }
                     val extension = displayName.substringAfterLast('.', "ttf").lowercase()
