@@ -1413,3 +1413,6 @@ val ModuleStoreTermsKey = intPreferencesKey("moduleStoreTerms")
 
 // experimental: the module store answers as it would a fork, to see that page without building one
 val SimulateForkKey = booleanPreferencesKey("simulateFork")
+
+// App-private imported typeface used by Settings > Customisation > Custom fonts.
+val CustomFontPathKey = stringPreferencesKey("customFontPath")
