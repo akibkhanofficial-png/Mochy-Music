@@ -20,7 +20,7 @@ import java.security.MessageDigest
  *  - Stores downloaded APKs strictly inside private app cache (`cacheDir/updates`), preventing
  *    world-writable external-storage TOCTOU APK swaps.
  *  - Sanitizes release asset names to prevent path traversal.
- *  - Verifies package name AND signing certificate SHA-256 digest against the installed Mochy APK
+ *  - Verifies package name AND signing certificate SHA-256 digest against the installed app
  *    before prompting Android's package installer.
  */
 object ApkVerifier {
