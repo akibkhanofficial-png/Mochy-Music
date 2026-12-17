@@ -533,6 +533,10 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.gesture.GestureScreen(navController = navController)
     }
 
+    composable("custom_fonts_settings") {
+        com.mochyy.mochymusic.ui.screens.settings.CustomFontsScreen(navController = navController)
+    }
+
     composable("customisation_settings") {
         com.mochyy.mochymusic.ui.screens.gesture.CustomisationScreen(navController = navController)
     }
