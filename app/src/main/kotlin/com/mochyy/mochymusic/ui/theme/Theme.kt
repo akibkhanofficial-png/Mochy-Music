@@ -11,6 +11,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
@@ -18,6 +19,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import java.io.File
+import com.mochyy.mochymusic.constants.CustomFontPathKey
+import com.mochyy.mochymusic.utils.rememberPreference
 import androidx.palette.graphics.Palette
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
@@ -94,7 +101,11 @@ fun MochyTheme(
         }
     }
 
-    val font = InterFontFamily
+    val customFontPath by rememberPreference(CustomFontPathKey, "")
+    val font = remember(customFontPath) {
+        if (customFontPath.isBlank()) InterFontFamily
+        else runCatching { FontFamily(Font(File(customFontPath), FontWeight.Normal)) }.getOrDefault(InterFontFamily)
+    }
     val typography = remember(font) { appTypography(font) }
     MaterialTheme(
         colorScheme = colorScheme,

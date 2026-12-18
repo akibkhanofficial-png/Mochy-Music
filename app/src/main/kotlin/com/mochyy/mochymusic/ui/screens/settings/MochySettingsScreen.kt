@@ -152,6 +152,7 @@ private val LocalizedSettingsPages = mapOf(
 private val SettingsIndex = listOf(
     // Customisation
     SettingsEntry("Customisation", "Customisation", "customisation_settings", "customize cover rounding playlist player home styles gesture swipe blur animation lyrics"),
+    SettingsEntry("Custom fonts", "Customisation", "custom_fonts_settings", "font typeface ttf otf import preview apply reset typography"),
     SettingsEntry("Cover rounding", "Customisation", "customisation_settings", "square rounded corner radius px thumbnail art"),
     SettingsEntry("Playlist styles", "Customisation", "customisation_settings", "flow classic minimal header layout"),
     SettingsEntry("Player styles", "Customisation", "customisation_settings", "flagship turntable ipod poster timeline lyrics studio customize player cover"),
