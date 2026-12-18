@@ -11,6 +11,7 @@ class CatalogTrack(
     val album: String? = null,
     val durationMs: Long? = null,
     val isrc: String? = null,
+    val thumbnailUrl: String? = null,
 )
 
 /**
