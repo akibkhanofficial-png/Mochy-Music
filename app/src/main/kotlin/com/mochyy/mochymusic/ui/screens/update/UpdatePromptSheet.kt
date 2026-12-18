@@ -48,6 +48,8 @@ import com.mochyy.mochymusic.core.updater.GithubRelease
 import com.mochyy.mochymusic.core.updater.downloadApk
 import com.mochyy.mochymusic.core.updater.formatBytes
 import com.mochyy.mochymusic.core.updater.installApk
+import com.mochyy.mochymusic.core.updater.isUpdateApkVerified
+import com.mochyy.mochymusic.core.updater.canInstallPackages
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
 import com.mochyy.mochymusic.ui.player.menu.MenuSheetSurface
 import kotlinx.coroutines.launch
@@ -81,12 +83,21 @@ fun UpdatePromptSheet(
     val downloadFailedMessage = stringResource(R.string.download_failed)
 
     val startInstall: (java.io.File) -> Unit = { file ->
-        if (installApk(context, file)) {
+        if (!isUpdateApkVerified(context, file)) {
             needsPermission = false
-        } else {
+            readyToInstall = false
+            error = "Downloaded update failed security verification. Please download it again."
+        } else if (installApk(context, file)) {
+            needsPermission = false
+            readyToInstall = false
+        } else if (!canInstallPackages(context)) {
             needsPermission = true
             readyToInstall = true
             error = installPermissionMessage
+        } else {
+            needsPermission = false
+            readyToInstall = true
+            error = "Could not open the Android installer. Please try again."
         }
     }
 
@@ -181,7 +192,7 @@ fun UpdatePromptSheet(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = release.apkName ?: "mochy.apk",
+                        text = release.apkName ?: "melody-sterm-update.apk",
                         color = Color.White,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
