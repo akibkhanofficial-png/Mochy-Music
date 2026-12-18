@@ -67,19 +67,34 @@ fun CustomFontsScreen(navController: NavController) {
                     val extension = displayName.substringAfterLast('.', "ttf").lowercase()
                     val destination = File(folder, "imported-font.$extension")
                     val temporary = File(folder, "imported-font.$extension.tmp")
-                    context.contentResolver.openInputStream(uri)?.use { raw ->
-                        BufferedInputStream(raw).use { input ->
-                            input.mark(4)
-                            require(hasSupportedFontHeader(input)) { "This file is not a supported font" }
-                            input.reset()
-                            temporary.outputStream().use { output ->
-                                input.copyFontTo(output, MaxCustomFontBytes)
+                    val backup = File(folder, "imported-font.$extension.bak")
+                    try {
+                        context.contentResolver.openInputStream(uri)?.use { raw ->
+                            BufferedInputStream(raw).use { input ->
+                                input.mark(4)
+                                require(hasSupportedFontHeader(input)) { "This file is not a supported font" }
+                                input.reset()
+                                temporary.outputStream().use { output ->
+                                    input.copyFontTo(output, MaxCustomFontBytes)
+                                }
                             }
+                        } ?: error("Unable to read selected file")
+
+                        if (backup.exists()) check(backup.delete()) { "Could not prepare font replacement" }
+                        if (destination.exists()) {
+                            check(destination.renameTo(backup)) { "Could not preserve the current font" }
                         }
-                    } ?: error("Unable to read selected file")
-                    if (destination.exists()) destination.delete()
-                    check(temporary.renameTo(destination)) { "Could not save the font" }
-                    destination
+                        if (!temporary.renameTo(destination)) {
+                            if (backup.exists()) backup.renameTo(destination)
+                            error("Could not save the font")
+                        }
+                        destination
+                    } finally {
+                        temporary.delete()
+                        if (backup.exists()) {
+                            if (!destination.exists()) backup.renameTo(destination) else backup.delete()
+                        }
+                    }
                 }
             }
             result.onSuccess { file ->
