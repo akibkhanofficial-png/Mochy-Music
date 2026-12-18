@@ -136,7 +136,6 @@ object YTPlayerUtils {
 
     // frees innertubex's parsed player ast and caps session studio lookups in the background; rebuilt lazily on the next stream
     fun trimMemory() {
-        innerTubeX.release()
         if (studioIds.size > 128) studioIds.clear()
     }
 
@@ -380,7 +379,7 @@ object YTPlayerUtils {
         preferAuthenticatedPremium: Boolean = false,
     ): PlaybackData? {
         val found = try {
-            innerTubeX.resolve(videoId, playlistId, audioQuality, connectivityManager, preferMp4, preferAuthenticatedPremium)
+            innerTubeX.resolve(videoId, playlistId, audioQuality, connectivityManager)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
