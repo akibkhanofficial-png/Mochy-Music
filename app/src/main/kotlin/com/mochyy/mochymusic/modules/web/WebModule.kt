@@ -284,6 +284,11 @@ internal class WebModule(
                 album = t.string("album"),
                 durationMs = duration,
                 isrc = t.string("isrc"),
+                thumbnailUrl = permittedWebImageUrl(
+                    base, manifest.domains,
+                    t.string("artworkURL"), t.string("albumArtworkURL"),
+                    t.string("artwork"), t.string("coverUrl"), t.string("cover"),
+                ),
             ).also { track ->
                 t.string("streamURL")?.let { directStreams["$asked|${track.id}"] = it }
                 if (t.marksAtmos()) atmosRows += track.id
@@ -380,7 +385,11 @@ internal class WebModule(
             producers = o.list("producers"),
             label = o.string("label"),
             about = o.string("about") ?: o.string("description"),
-            coverUrl = (o.string("coverUrl") ?: o.string("cover") ?: o.string("artwork"))?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
+            coverUrl = permittedWebImageUrl(
+                base, manifest.domains,
+                o.string("coverUrl"), o.string("cover"), o.string("artwork"),
+                o.string("artworkURL"), o.string("albumArtworkURL"),
+            ),
             isrc = o.string("isrc"),
         )
         // an answer with nothing in it is the same as not knowing the song
@@ -442,5 +451,24 @@ internal class WebModule(
         val AtmosWords = Regex("""atmos|joc|ec\+3""", RegexOption.IGNORE_CASE)
         val KhzLabel = Regex("""([\d.]+)\s*kHz""", RegexOption.IGNORE_CASE)
         val BitsLabel = Regex("""(\d{2})\s*-?\s*bit""", RegexOption.IGNORE_CASE)
+    }
+}
+
+
+/**
+ * Accept artwork only from the module's own host or a host explicitly declared in its manifest.
+ * HTTPS and host validation keep remote module responses from loading arbitrary network URLs.
+ */
+internal fun permittedWebImageUrl(base: String, domains: List<String>, vararg candidates: String?): String? {
+    val baseHost = runCatching { URI(base).host?.lowercase() }.getOrNull() ?: return null
+    val allowedHosts = domains.map { it.trim().lowercase().removePrefix("*.").trim('.') }.filter { it.isNotBlank() }
+    return candidates.firstNotNullOfOrNull { candidate ->
+        val uri = runCatching { URI(candidate) }.getOrNull() ?: return@firstNotNullOfOrNull null
+        val host = uri.host?.lowercase() ?: return@firstNotNullOfOrNull null
+        val allowed = host == baseHost || allowedHosts.any { host == it || host.endsWith(".$it") }
+        uri.toASCIIString().takeIf {
+            uri.scheme.equals("https", ignoreCase = true) &&
+                uri.userInfo == null && allowed && it.length <= 2048
+        }
     }
 }
