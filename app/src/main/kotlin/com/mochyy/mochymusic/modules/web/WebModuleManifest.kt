@@ -23,6 +23,8 @@ internal data class WebModuleManifest(
     val version: String = "",
     val description: String = "",
     val author: String? = null,
+    // HTTPS image hosts used by the module's catalog and metadata responses
+    val domains: List<String> = emptyList(),
     // a square picture for its row and a wide one over its page, a path in the zip or a link
     val icon: String? = null,
     val banner: String? = null,
