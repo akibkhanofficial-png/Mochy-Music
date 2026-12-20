@@ -72,4 +72,41 @@ class WebModuleArtworkTest {
             ),
         )
     }
+
+    @Test
+    fun rejectsLookalikeHostsAndOverlongArtworkUrls() {
+        assertNull(
+            permittedWebImageUrl(
+                "https://provider.example.com",
+                listOf("cdn.example.com"),
+                "https://cdn.example.com.evil.example/cover.jpg",
+            ),
+        )
+        assertNull(
+            permittedWebImageUrl(
+                "https://provider.example.com",
+                listOf("cdn.example.com"),
+                "https://cdn.example.com/" + "a".repeat(2050),
+            ),
+        )
+    }
+
+    @Test
+    fun acceptsCaseInsensitiveHostsAndRejectsMalformedBase() {
+        assertEquals(
+            "https://IMG.CDN.EXAMPLE.COM/cover.jpg",
+            permittedWebImageUrl(
+                "https://PROVIDER.EXAMPLE.COM",
+                listOf("CDN.EXAMPLE.COM"),
+                "https://IMG.CDN.EXAMPLE.COM/cover.jpg",
+            ),
+        )
+        assertNull(
+            permittedWebImageUrl(
+                "not a valid base",
+                listOf("cdn.example.com"),
+                "https://cdn.example.com/cover.jpg",
+            ),
+        )
+    }
 }
