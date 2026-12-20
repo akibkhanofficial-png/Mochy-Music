@@ -70,7 +70,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: melody-sterm-8.4.7-signed-apk
+          name: melody-sterm-8.5.0-signed-apk
           path: melody-sterm.apk
           if-no-files-found: error
           retention-days: 14
