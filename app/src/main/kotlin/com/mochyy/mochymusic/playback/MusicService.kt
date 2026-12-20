@@ -5372,9 +5372,25 @@ class MusicService :
             }
             ?.let { artworkUrl ->
                 scope.launch(Dispatchers.Main.immediate) {
-                    currentMediaMetadata.value
-                        ?.takeIf { it.id == mediaId && it.thumbnailUrl != artworkUrl }
-                        ?.let { currentMediaMetadata.value = it.copy(thumbnailUrl = artworkUrl) }
+                    val index = player.currentMediaItemIndex
+                    val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return@launch
+                    val metadata = item.metadata?.takeIf { it.thumbnailUrl != artworkUrl } ?: return@launch
+                    val updatedMetadata = metadata.copy(thumbnailUrl = artworkUrl)
+                    val extras = android.os.Bundle(item.mediaMetadata.extras ?: android.os.Bundle()).apply {
+                        putString("artwork_uri", artworkUrl)
+                    }
+                    val updatedItem = item.buildUpon()
+                        .setTag(updatedMetadata)
+                        .setMediaMetadata(
+                            item.mediaMetadata.buildUpon()
+                                .setArtworkUri(artworkUrl.toUri())
+                                .setExtras(extras)
+                                .build()
+                        )
+                        .build()
+                    // Replacing the same timeline item keeps its stream URI/cache key and playback position.
+                    player.replaceMediaItem(index, updatedItem)
+                    currentMediaMetadata.value = updatedMetadata
                 }
             }
         // the youtube path saves the song, a module has to as well or its plays never reach history
