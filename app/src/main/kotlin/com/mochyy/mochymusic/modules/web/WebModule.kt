@@ -217,6 +217,7 @@ internal class WebModule(
                     album = found.album,
                     durationMs = found.durationMs,
                     confidence = TrackMatcher.score(track, found),
+                    artworkUrl = found.thumbnailUrl,
                 ),
             ),
         )
