@@ -1584,6 +1584,47 @@ private fun PlayerSheet(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    // Direct Music / Video switch, reusing the existing cover-video session.
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (!seeVideo) Color.White.copy(alpha = 0.24f) else Color.Transparent)
+                                .clickable { seeVideo = false }
+                                .padding(horizontal = 18.dp, vertical = 8.dp),
+                        ) {
+                            androidx.compose.material3.Text(
+                                text = "Music",
+                                color = Color.White,
+                                fontSize = 13.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (seeVideo) Color.White.copy(alpha = 0.24f) else Color.Transparent)
+                                .clickable { seeVideo = true }
+                                .padding(horizontal = 18.dp, vertical = 8.dp),
+                        ) {
+                            androidx.compose.material3.Text(
+                                text = "Video",
+                                color = Color.White,
+                                fontSize = 13.sp,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     // Chevron + like live here while the lyrics are up: the song info row they
                     // normally sit in is faded out, so they stack above the progress bar instead.
                     // The queue page swaps like (moved to its header) for shuffle and autoplay.
