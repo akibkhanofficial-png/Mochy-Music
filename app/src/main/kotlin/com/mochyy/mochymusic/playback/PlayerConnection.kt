@@ -809,6 +809,13 @@ class PlayerConnection(
         timeline: Timeline,
         reason: Int,
     ) {
+        // A provider can improve the current item's artwork without changing the playing song.
+        // Keep the UI's metadata flow in step with the updated MediaItem tag.
+        player.currentMediaItem?.metadata?.let { current ->
+            if (queueMetadata?.id == current.id && queueMetadata != current) {
+                showMetadata(current)
+            }
+        }
         queueWindows.value = player.getQueueWindows()
         queueTitle.value = service.queueTitle
         currentMediaItemIndex.value = player.currentMediaItemIndex

@@ -5360,6 +5360,39 @@ class MusicService :
         stream: com.mochyy.mochymusic.module.SourceStream,
     ): com.mochyy.mochymusic.playback.custom.CustomStreamResult {
         resolvedSourceIds[mediaId] = module.info.id
+        // A provider match can supply better artwork than the queue's original catalog entry.
+        // Update the active MediaItem so the player UI, notification and lock screen receive it.
+        stream.matched.artworkUrl
+            ?.takeIf { url ->
+                url.length <= 2048 && runCatching {
+                    val parsed = java.net.URI(url)
+                    parsed.scheme.equals("https", ignoreCase = true) && !parsed.host.isNullOrBlank() &&
+                        parsed.userInfo == null
+                }.getOrDefault(false)
+            }
+            ?.let { artworkUrl ->
+                scope.launch(Dispatchers.Main.immediate) {
+                    val index = player.currentMediaItemIndex
+                    val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return@launch
+                    val metadata = item.metadata?.takeIf { it.thumbnailUrl != artworkUrl } ?: return@launch
+                    val updatedMetadata = metadata.copy(thumbnailUrl = artworkUrl)
+                    val extras = android.os.Bundle(item.mediaMetadata.extras ?: android.os.Bundle()).apply {
+                        putString("artwork_uri", artworkUrl)
+                    }
+                    val updatedItem = item.buildUpon()
+                        .setTag(updatedMetadata)
+                        .setMediaMetadata(
+                            item.mediaMetadata.buildUpon()
+                                .setArtworkUri(artworkUrl.toUri())
+                                .setExtras(extras)
+                                .build()
+                        )
+                        .build()
+                    // Replacing the same timeline item keeps its stream URI/cache key and playback position.
+                    player.replaceMediaItem(index, updatedItem)
+                    currentMediaMetadata.value = updatedMetadata
+                }
+            }
         // the youtube path saves the song, a module has to as well or its plays never reach history
         scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
         val cacheKey = "$ModuleCacheKeyPrefix${module.info.id}|$mediaId"
