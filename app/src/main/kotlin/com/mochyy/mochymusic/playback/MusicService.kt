@@ -5360,6 +5360,23 @@ class MusicService :
         stream: com.mochyy.mochymusic.module.SourceStream,
     ): com.mochyy.mochymusic.playback.custom.CustomStreamResult {
         resolvedSourceIds[mediaId] = module.info.id
+        // A provider match can supply better artwork than the queue's original catalog entry.
+        // Update the service metadata flow only for the song that is currently selected.
+        stream.matched.artworkUrl
+            ?.takeIf { url ->
+                url.length <= 2048 && runCatching {
+                    val parsed = java.net.URI(url)
+                    parsed.scheme.equals("https", ignoreCase = true) && !parsed.host.isNullOrBlank() &&
+                        parsed.userInfo == null
+                }.getOrDefault(false)
+            }
+            ?.let { artworkUrl ->
+                scope.launch(Dispatchers.Main.immediate) {
+                    currentMediaMetadata.value
+                        ?.takeIf { it.id == mediaId && it.thumbnailUrl != artworkUrl }
+                        ?.let { currentMediaMetadata.value = it.copy(thumbnailUrl = artworkUrl) }
+                }
+            }
         // the youtube path saves the song, a module has to as well or its plays never reach history
         scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
         val cacheKey = "$ModuleCacheKeyPrefix${module.info.id}|$mediaId"
