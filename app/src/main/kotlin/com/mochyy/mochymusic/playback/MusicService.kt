@@ -5361,7 +5361,7 @@ class MusicService :
     ): com.mochyy.mochymusic.playback.custom.CustomStreamResult {
         resolvedSourceIds[mediaId] = module.info.id
         // A provider match can supply better artwork than the queue's original catalog entry.
-        // Update the service metadata flow only for the song that is currently selected.
+        // Update the active MediaItem so the player UI, notification and lock screen receive it.
         stream.matched.artworkUrl
             ?.takeIf { url ->
                 url.length <= 2048 && runCatching {
