@@ -1,6 +1,7 @@
 name: Melody Sterm Release APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [custom-sound-tuning]
   release:
