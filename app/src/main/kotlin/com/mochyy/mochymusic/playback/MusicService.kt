@@ -5362,39 +5362,49 @@ class MusicService :
         resolvedSourceIds[mediaId] = module.info.id
         // A provider match can supply better artwork than the queue's original catalog entry.
         // Update the active MediaItem so the player UI, notification and lock screen receive it.
-        stream.matched.artworkUrl
-            ?.takeIf { url ->
-                url.length <= 2048 && runCatching {
-                    val parsed = java.net.URI(url)
-                    parsed.scheme.equals("https", ignoreCase = true) && !parsed.host.isNullOrBlank() &&
-                        parsed.userInfo == null
-                }.getOrDefault(false)
+        val providerArtworkUrl = stream.matched.artworkUrl?.takeIf { url ->
+            url.length <= 2048 && runCatching {
+                val parsed = java.net.URI(url)
+                parsed.scheme.equals("https", ignoreCase = true) && !parsed.host.isNullOrBlank() &&
+                    parsed.userInfo == null
+            }.getOrDefault(false)
+        }
+        providerArtworkUrl?.let { artworkUrl ->
+            scope.launch(Dispatchers.Main.immediate) {
+                val index = player.currentMediaItemIndex
+                val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return@launch
+                val metadata = item.metadata?.takeIf { it.thumbnailUrl != artworkUrl } ?: return@launch
+                val updatedMetadata = metadata.copy(thumbnailUrl = artworkUrl)
+                val extras = android.os.Bundle(item.mediaMetadata.extras ?: android.os.Bundle()).apply {
+                    putString("artwork_uri", artworkUrl)
+                }
+                val updatedItem = item.buildUpon()
+                    .setTag(updatedMetadata)
+                    .setMediaMetadata(
+                        item.mediaMetadata.buildUpon()
+                            .setArtworkUri(artworkUrl.toUri())
+                            .setExtras(extras)
+                            .build()
+                    )
+                    .build()
+                // Replacing the same timeline item keeps its stream URI/cache key and playback position.
+                player.replaceMediaItem(index, updatedItem)
+                currentMediaMetadata.value = updatedMetadata
             }
-            ?.let { artworkUrl ->
-                scope.launch(Dispatchers.Main.immediate) {
-                    val index = player.currentMediaItemIndex
-                    val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return@launch
-                    val metadata = item.metadata?.takeIf { it.thumbnailUrl != artworkUrl } ?: return@launch
-                    val updatedMetadata = metadata.copy(thumbnailUrl = artworkUrl)
-                    val extras = android.os.Bundle(item.mediaMetadata.extras ?: android.os.Bundle()).apply {
-                        putString("artwork_uri", artworkUrl)
+        }
+        // The player metadata handles the active session; also keep the library row for next launch.
+        // recoverSong inserts a missing row from the current MediaItem before the artwork is persisted.
+        scope.launch(Dispatchers.IO) {
+            recoverSong(mediaId)
+            providerArtworkUrl?.let { artworkUrl ->
+                val song = database.song(mediaId).first() ?: return@let
+                if (song.song.thumbnailUrl != artworkUrl) {
+                    database.query {
+                        update(song.song.copy(thumbnailUrl = artworkUrl))
                     }
-                    val updatedItem = item.buildUpon()
-                        .setTag(updatedMetadata)
-                        .setMediaMetadata(
-                            item.mediaMetadata.buildUpon()
-                                .setArtworkUri(artworkUrl.toUri())
-                                .setExtras(extras)
-                                .build()
-                        )
-                        .build()
-                    // Replacing the same timeline item keeps its stream URI/cache key and playback position.
-                    player.replaceMediaItem(index, updatedItem)
-                    currentMediaMetadata.value = updatedMetadata
                 }
             }
-        // the youtube path saves the song, a module has to as well or its plays never reach history
-        scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
+        }
         val cacheKey = "$ModuleCacheKeyPrefix${module.info.id}|$mediaId"
         moduleStreamHeaders[cacheKey] = stream.headers
         streamFacts.update { it + (mediaId to StreamFacts(codec = stream.codec, fromModule = true)) }
