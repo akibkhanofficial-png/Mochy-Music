@@ -134,6 +134,8 @@ data class MatchedTrack(
     val durationMs: Long?,
     /** 0..1, how sure the module is it's the same recording */
     val confidence: Float,
+    /** validated cover artwork for this catalog match, when the provider supplies one */
+    val artworkUrl: String? = null,
 )
 
 /** Something the player can open. */
