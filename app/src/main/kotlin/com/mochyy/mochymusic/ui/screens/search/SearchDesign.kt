@@ -853,6 +853,8 @@ fun SearchArtwork(
         ((px + 127) / 128) * 128
     }
 
+    var artworkFailed by remember(url) { mutableStateOf(false) }
+
     Box(
         modifier = modifier
             .size(size)
@@ -865,12 +867,13 @@ fun SearchArtwork(
             .background(SearchColors.TileHigh),
         contentAlignment = Alignment.Center,
     ) {
-        if (url != null) {
+        if (url != null && !artworkFailed) {
             AsyncImage(
                 model = url.resize(requestPx, requestPx),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
+                onError = { artworkFailed = true },
             )
         } else {
             Icon(
