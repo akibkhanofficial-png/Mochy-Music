@@ -81,7 +81,7 @@ fun AudioFxScreen(
     ) {
         FxPresetsSection(viewModel)
         Spacer(Modifier.height(14.dp))
-        BassBeastCard(viewModel, eq.presetId)
+        BassBeastCard(viewModel, eq.presetId, eq.nodes.take(5).map { it.gain } == listOf(9.0, 8.0, 6.5, 4.0, 1.5))
         Spacer(Modifier.height(24.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.stage.StageCard(viewModel) { navController.navigate("audio_stage") }
         Spacer(Modifier.height(14.dp))
@@ -129,7 +129,7 @@ internal fun pct(v: Float) = "${(v * 100).roundToInt()}%"
 // ---- BASS BEAST -----------------------------------------------------------------------------
 
 @Composable
-private fun BassBeastCard(viewModel: AudioLabViewModel, selectedPreset: String?) {
+private fun BassBeastCard(viewModel: AudioLabViewModel, selectedPreset: String?, extremeSelected: Boolean) {
     LabCard(padding = 14.dp) {
         Text(
             "BASS BEAST",
@@ -153,11 +153,11 @@ private fun BassBeastCard(viewModel: AudioLabViewModel, selectedPreset: String?)
                 LabChip("powerful", "Powerful"),
                 LabChip("extreme", "Extreme"),
             ),
-            selectedKey = when (selectedPreset) {
-                "punchy_balanced" -> "normal"
-                "deep" -> "deep"
-                "bass_boost" -> "powerful"
-                "bass_beast_extreme" -> "extreme"
+            selectedKey = when {
+                extremeSelected -> "extreme"
+                selectedPreset == "punchy_balanced" -> "normal"
+                selectedPreset == "deep" -> "deep"
+                selectedPreset == "bass_boost" -> "powerful"
                 else -> null
             },
             onSelect = { mode ->
