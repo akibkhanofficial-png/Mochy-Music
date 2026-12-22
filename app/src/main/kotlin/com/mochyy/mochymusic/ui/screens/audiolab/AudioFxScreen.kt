@@ -64,6 +64,7 @@ fun AudioFxScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     ListenToAudio()
+    val eq by viewModel.eq.collectAsState()
     val reverb by viewModel.reverb.collectAsState()
     val loudness by viewModel.loudness.collectAsState()
     val spatial by viewModel.spatial.collectAsState()
@@ -79,6 +80,8 @@ fun AudioFxScreen(
         art = { hidden -> FxCardStack(effects, hidden) },
     ) {
         FxPresetsSection(viewModel)
+        Spacer(Modifier.height(14.dp))
+        BassBeastCard(viewModel, eq.presetId)
         Spacer(Modifier.height(24.dp))
         com.mochyy.mochymusic.ui.screens.audiolab.stage.StageCard(viewModel) { navController.navigate("audio_stage") }
         Spacer(Modifier.height(14.dp))
@@ -122,6 +125,66 @@ internal fun EffectCard(
 }
 
 internal fun pct(v: Float) = "${(v * 100).roundToInt()}%"
+
+// ---- BASS BEAST -----------------------------------------------------------------------------
+
+@Composable
+private fun BassBeastCard(viewModel: AudioLabViewModel, selectedPreset: String?) {
+    LabCard(padding = 14.dp) {
+        Text(
+            "BASS BEAST",
+            fontFamily = InterFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            letterSpacing = 1.2.sp,
+            color = Color.White,
+        )
+        Text(
+            "Deep bass • hard-hitting kick • clear vocals",
+            fontFamily = InterFontFamily,
+            fontSize = 12.sp,
+            color = LabColors.Secondary,
+            modifier = Modifier.padding(top = 3.dp, bottom = 12.dp),
+        )
+        LabChips(
+            chips = listOf(
+                LabChip("normal", "Normal"),
+                LabChip("deep", "Deep"),
+                LabChip("powerful", "Powerful"),
+                LabChip("extreme", "Extreme"),
+            ),
+            selectedKey = when (selectedPreset) {
+                "punchy_balanced" -> "normal"
+                "deep" -> "deep"
+                "bass_boost" -> "powerful"
+                "bass_beast_extreme" -> "extreme"
+                else -> null
+            },
+            onSelect = { mode ->
+                when (mode) {
+                    "normal" -> viewModel.applyPreset("punchy_balanced")
+                    "deep" -> viewModel.applyPreset("deep")
+                    "powerful" -> viewModel.applyPreset("bass_boost")
+                    "extreme" -> {
+                        viewModel.applyPreset("bass_boost")
+                        val gains = listOf(9.0, 8.0, 6.5, 4.0, 1.5, 0.0, 0.5, 1.0, 1.0, 0.5)
+                        gains.indices.forEach { index ->
+                            viewModel.updateNode(index) { it.copy(gain = gains[index]) }
+                        }
+                    }
+                }
+            },
+        )
+        Text(
+            "Extreme applies a strong low-end EQ curve. Actual speaker vibration depends on the speaker's hardware and volume.",
+            fontFamily = InterFontFamily,
+            fontSize = 11.sp,
+            lineHeight = 15.sp,
+            color = LabColors.Faint,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
 
 // ---- loudness ------------------------------------------------------------------------------
 
