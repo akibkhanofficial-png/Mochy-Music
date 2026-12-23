@@ -81,6 +81,18 @@ class PoTokenGenerator {
         }
     }
 
+    /** Release the WebView-backed BotGuard session when the UI is no longer using it. */
+    suspend fun releaseWebView() {
+        webPoTokenGenLock.withLock {
+            withContext(Dispatchers.Main) {
+                runCatching { webPoTokenGenerator?.close() }
+            }
+            webPoTokenGenerator = null
+            webPoTokenStreamingPot = null
+            webPoTokenSessionId = null
+        }
+    }
+
     private fun startMintCooldown() {
         mintCooldownUntilMs = System.currentTimeMillis() + MINT_COOLDOWN_MS
     }
