@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="song_share_share_button">Share</string>
+    <string name="song_share_editor_title">Customize share</string>
+    <string name="song_share_editor_hint_words">Tap the lyrics to edit their position</string>
+    <string name="song_share_editor_hint_card_only">Customize the card background and appearance</string>
+    <string name="song_share_editor_hint">Customize your song share</string>
+    <string name="song_share_card_bg">Card background</string>
+    <string name="song_share_edit_background">Edit background</string>
+    <string name="song_share_card_only">Share card only</string>
+    <string name="song_share_card_only_hint">Share the animated card without the lyrics layout</string>
+    <string name="song_share_ok">Done</string>
+    <string name="song_share_card_title">Customize card</string>
+    <string name="song_share_card_colour">Card colour</string>
+    <string name="song_share_bg_brightness">Background brightness</string>
+    <string name="song_share_bg_which_part">Choose video segment</string>
+    <string name="song_share_bg_change_video">Change video</string>
+    <string name="song_share_card_opacity">Card opacity</string>
+    <string name="song_share_card_blur">Card blur</string>
+    <string name="song_share_card_blur_note">Some sharing destinations may flatten the blur effect.</string>
+    <string name="song_share_card_bg_colour">Solid colour</string>
+    <string name="song_share_card_bg_blurred">Blurred cover</string>
+    <string name="song_share_card_bg_liquid">Liquid cover</string>
+    <string name="song_share_card_bg_moving">Moving cover</string>
+    <string name="song_share_card_bg_music_video">Music video</string>
+    <string name="song_share_card_bg_own_video">Your video</string>
+</resources>
