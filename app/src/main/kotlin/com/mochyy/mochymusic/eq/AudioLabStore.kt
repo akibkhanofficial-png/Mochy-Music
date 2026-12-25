@@ -237,6 +237,7 @@ class AudioLabStore @Inject constructor(
         migrateLoudnessDefault()
         pushEq()
         pushFx()
+        ensureHarmanKardonPreset()
     }
 
     fun updateReverb(transform: (ReverbSettings) -> ReverbSettings) {
@@ -302,6 +303,7 @@ class AudioLabStore @Inject constructor(
     fun updateEq(transform: (EqSettings) -> EqSettings) {
         _eq.update(transform)
         pushEq()
+        saveIntoFxPreset()
         scheduleSave()
     }
 
@@ -339,6 +341,22 @@ class AudioLabStore @Inject constructor(
         _presets.update { list -> list.map { if (it.id == id) it.copy(nodes = eq.nodes, preamp = eq.preamp) else it } }
     }
 
+    // Add one ready-to-use, Harman Kardon-inspired profile without changing the user's current sound.
+    // It is a tuning preset only; it does not imply an official brand partnership.
+    private fun ensureHarmanKardonPreset() {
+        if (_fxPresets.value.any { it.id == "harman_kardon" }) return
+        val preset = FxPreset(
+            id = "harman_kardon",
+            name = "Harman Kardon",
+            loudness = LoudnessSettings(enabled = true, boostDb = 4.5f, compression = 0.35f),
+            eqNodes = EqPresets.nodesFor(doubleArrayOf(3.0, 4.5, 3.0, 1.0, -1.0, 0.0, 1.0, 2.0, 1.5, 0.5)),
+            eqPreamp = -4.5,
+            eqEnabled = true,
+        )
+        _fxPresets.update { it + preset }
+        scheduleSave()
+    }
+
     // ---- audio fx presets ----------------------------------------------------------------------
 
     // keeps what's playing now under a new name, and picks it so later changes go into it
@@ -358,6 +376,10 @@ class AudioLabStore @Inject constructor(
         _playback.value = preset.playback.let { it.copy(speed = it.speed.coerceIn(MinSpeed, MaxSpeed)) }
         _volume.value = preset.volume
         _stage.value = preset.stage.copy(outputKinds = _stage.value.outputKinds)
+        if (preset.eqNodes.isNotEmpty()) {
+            _eq.update { it.copy(enabled = preset.eqEnabled, nodes = preset.eqNodes, preamp = preset.eqPreamp, presetId = null) }
+            pushEq()
+        }
         _fxPresetId.value = id
         pushFx()
         scheduleSave()
@@ -392,6 +414,9 @@ class AudioLabStore @Inject constructor(
         playback = _playback.value,
         volume = _volume.value,
         stage = _stage.value.copy(outputKinds = emptyMap()),
+        eqNodes = _eq.value.nodes,
+        eqPreamp = _eq.value.preamp,
+        eqEnabled = _eq.value.enabled,
     )
 
     // a change while one of your fx presets is picked goes straight into it, so it never needs saving by hand
