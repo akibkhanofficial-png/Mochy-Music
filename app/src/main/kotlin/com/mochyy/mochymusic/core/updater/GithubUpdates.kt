@@ -114,7 +114,10 @@ private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
     val result = deferred.await()
     synchronized(cacheLock) {
         if (inFlight === deferred) inFlight = null
-        if (result.isSuccess) {
+        // Do not cache an empty successful response: a freshly published GitHub
+        // release can be visible before its APK asset upload finishes. Caching that
+        // temporary empty list would hide the new update for the full cache TTL.
+        if (result.isSuccess && !result.getOrNull().isNullOrEmpty()) {
             cachedResult = result
             cachedAt = System.currentTimeMillis()
         }
