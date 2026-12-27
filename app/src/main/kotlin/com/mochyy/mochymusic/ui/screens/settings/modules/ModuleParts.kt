@@ -69,9 +69,12 @@ private fun logoFor(id: String): Int? = when (id) {
 /** a module's picture as coil reads it: a file the zip brought, or a link */
 internal fun artModel(art: String?): Any? = art?.let { if (it.startsWith("/")) File(it) else it }
 
+/** Store artwork is already supplied by the module feed; keep its loading path explicit. */
+internal fun storeArtModel(art: String?): Any? = artModel(art)
+
 /** the module's own icon, a built-in logo, or its first letter on a colour of its own when it has neither */
 @Composable
-internal fun ModuleLogo(id: String, name: String, size: Int = 46, art: String? = null, corner: Float = 0.26f) {
+internal fun ModuleLogo(id: String, name: String, size: Int = 46, art: String? = null, corner: Float = 0.26f, fromStore: Boolean = false) {
     val logo = logoFor(id)
     Box(
         modifier = Modifier
@@ -82,7 +85,7 @@ internal fun ModuleLogo(id: String, name: String, size: Int = 46, art: String? =
     ) {
         when {
             art != null -> SubcomposeAsyncImage(
-                model = artModel(art),
+                model = if (fromStore) storeArtModel(art) else artModel(art),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.size(size.dp),
