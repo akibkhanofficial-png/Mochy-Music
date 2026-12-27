@@ -5779,7 +5779,7 @@ class MusicService :
         const val MAX_RETRY_COUNT = 10
 
         private const val MAX_GAIN_MB = 300
-        private const val MIN_GAIN_MB = -1500
+        private const val MIN_GAIN_MB = -300
 
         private const val TAG = "MusicService"
 
