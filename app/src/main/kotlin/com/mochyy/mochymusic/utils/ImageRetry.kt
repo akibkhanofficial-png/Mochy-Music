@@ -3,6 +3,7 @@ package com.mochyy.mochymusic.utils
 import coil3.intercept.Interceptor
 import coil3.network.HttpException
 import coil3.request.ErrorResult
+import coil3.request.SuccessResult
 import coil3.request.ImageResult
 import kotlinx.coroutines.delay
 import timber.log.Timber
@@ -16,6 +17,7 @@ object ImageRetry : Interceptor {
     override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
         var result = chain.proceed()
         if (!isFromWeb(chain.request.data)) return result
+        if (result is ErrorResult) tryYtimgFallback(chain, result.throwable)?.let { return it }
         var tries = 0
         for (wait in RetryWaitsMs) {
             val error = result as? ErrorResult ?: return result
@@ -27,6 +29,26 @@ object ImageRetry : Interceptor {
         // still failing after every try: says why in logcat (tag Covers), so a blank tile can be traced
         (result as? ErrorResult)?.let { Timber.tag("Covers").w(it.throwable, "Cover still failing after $tries tries") }
         return result
+    }
+
+    // Older YouTube videos may not have maxresdefault; step down to a thumbnail that exists.
+    private suspend fun tryYtimgFallback(chain: Interceptor.Chain, error: Throwable): SuccessResult? {
+        if (error !is HttpException || error.response.code != 404) return null
+        val url = chain.request.data as? String ?: return null
+        if (!url.contains("i.ytimg.com") || url.contains("sqp=")) return null
+        val candidates = when {
+            url.contains("maxresdefault.") -> listOf(
+                url.replace("maxresdefault.", "hq720."),
+                url.replace("maxresdefault.", "hqdefault."),
+            )
+            url.contains("hq720.") -> listOf(url.replace("hq720.", "hqdefault."))
+            else -> emptyList()
+        }
+        for (fallback in candidates) {
+            val res = chain.withRequest(chain.request.newBuilder().data(fallback).build()).proceed()
+            if (res is SuccessResult) return res
+        }
+        return null
     }
 
     private fun isFromWeb(data: Any): Boolean {
