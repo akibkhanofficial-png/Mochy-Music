@@ -67,7 +67,16 @@ object BlurEffectCache {
     fun element(
         radius: Float,
         tileMode: Shader.TileMode = Shader.TileMode.CLAMP,
-    ): RenderEffect? = if (!com.mochyy.mochymusic.ui.utils.AppMotion.elementBlur || !(radius > 0.5f)) null else get(radius, tileMode)
+    ): RenderEffect? {
+        if (!com.mochyy.mochymusic.ui.utils.AppMotion.elementBlur || !(radius > 0.5f)) return null
+        // Snap animated element blurs to coarser steps so animations do not churn many GPU render targets.
+        val snapped = when {
+            radius <= 16f -> (radius / 2f).roundToInt().coerceAtLeast(1) * 2f
+            radius <= 32f -> (radius / 4f).roundToInt().coerceAtLeast(1) * 4f
+            else -> (radius / 6f).roundToInt().coerceAtLeast(1) * 6f
+        }
+        return get(snapped, tileMode)
+    }
 
     /** The radius [get] actually blurs by: clamped on API <= 34 unless [allowLargeRadius]. */
     fun effectiveRadius(radius: Float, allowLargeRadius: Boolean = false): Float = when {
