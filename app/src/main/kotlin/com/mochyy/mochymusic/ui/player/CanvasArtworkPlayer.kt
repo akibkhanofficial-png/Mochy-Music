@@ -38,6 +38,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout
 import com.mochyy.mochymusic.constants.CanvasBestQualityKey
+import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.utils.followAppProxy
 import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -305,7 +306,10 @@ fun CanvasArtworkPlayer(
                 )
             }
         },
-        modifier = modifier.alpha(alpha),
+        modifier = modifier
+            .alpha(alpha)
+            // Bound video-frame invalidation to the canvas instead of repainting the full window.
+            .damageBoundary(),
     )
 }
 
