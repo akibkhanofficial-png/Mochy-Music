@@ -3,7 +3,7 @@
 package com.mochyy.mochymusic.ui.utils
 
 // built once, because resize() runs for every thumbnail on screen and compiling a regex each call is wasted work
-private val YtimgQualityRegex = Regex("(default|mqdefault|hqdefault|sddefault|maxresdefault)\\.jpg")
+private val YtimgQualityRegex = Regex("(default|mqdefault|hqdefault|sddefault|hq720|maxresdefault)\\.(jpg|webp)")
 private val GoogleUserContentRegex = Regex("https://lh\\d\\.googleusercontent\\.com/.*")
 
 fun String.resize(
@@ -13,8 +13,11 @@ fun String.resize(
     if (width == null && height == null) return this
 
     if (this.contains("i.ytimg.com")) {
-        val targetQuality = if (width != null && width >= 1200) "maxresdefault.jpg" else "hqdefault.jpg"
-        return this.replace(YtimgQualityRegex, targetQuality)
+        // Signed thumbnail URLs reject filename changes with HTTP 404.
+        if (this.contains("?sqp=") || this.contains("&sqp=")) return this
+        val requested = maxOf(width ?: 0, height ?: 0)
+        val quality = if (requested >= 500) "maxresdefault" else "hqdefault"
+        return this.replace(YtimgQualityRegex) { match -> "$quality.${match.groupValues[2]}" }
     }
 
     if (this.contains("googleusercontent.com") && this.contains("=w")) {
