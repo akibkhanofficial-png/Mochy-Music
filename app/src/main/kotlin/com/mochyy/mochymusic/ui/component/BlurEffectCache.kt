@@ -36,7 +36,7 @@ object BlurEffectCache {
         tileMode: Shader.TileMode = Shader.TileMode.CLAMP,
         allowLargeRadius: Boolean = false,
     ): RenderEffect? {
-        if (com.mochyy.mochymusic.ui.theme.LookTheme.noBlur || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !(radius > 0.5f)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !(radius > 0.5f)) {
             return null
         }
 
@@ -80,7 +80,7 @@ object BlurEffectCache {
 
     /** The radius [get] actually blurs by: clamped on API <= 34 unless [allowLargeRadius]. */
     fun effectiveRadius(radius: Float, allowLargeRadius: Boolean = false): Float = when {
-        com.mochyy.mochymusic.ui.theme.LookTheme.noBlur -> 0f
+        else -> radius
         Build.VERSION.SDK_INT <= 34 && !allowLargeRadius -> radius.coerceAtMost(54f)
         else -> radius
     }
@@ -103,7 +103,7 @@ object BlurEffectCache {
         radius: Float,
         tileMode: Shader.TileMode = Shader.TileMode.CLAMP
     ): android.graphics.RenderEffect? {
-        if (com.mochyy.mochymusic.ui.theme.LookTheme.noBlur || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !(radius > 0.5f)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !(radius > 0.5f)) {
             return null
         }
 

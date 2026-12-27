@@ -627,7 +627,7 @@ fun TransportLayoutPreview(layout: FlagshipTransportLayout, modifier: Modifier =
         when (layout) {
             FlagshipTransportLayout.TEN_SECONDS -> TenSecondsIcon(DpSize(unit * TenIconWidth, unit * TenIconHeight))
             FlagshipTransportLayout.QUEUE_REPEAT -> QueueIcon(DpSize(unit * QueueIconSize, unit * QueueIconSize))
-            FlagshipTransportLayout.BOLD, FlagshipTransportLayout.THREE -> {}
+            FlagshipTransportLayout.BOLD, FlagshipTransportLayout.BOLD, FlagshipTransportLayout.THREE -> {}
         }
         StillSkip(shapes, unit, backwards = true)
         if (five) {

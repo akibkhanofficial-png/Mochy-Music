@@ -103,7 +103,7 @@ fun StudioSheets(
                                 ),
                                 stringResource(
                                     when (layout) {
-                                        FlagshipTransportLayout.THREE -> R.string.flagship_layout_three_caption
+                                        FlagshipTransportLayout.BOLD, FlagshipTransportLayout.THREE -> R.string.flagship_layout_three_caption
                                         FlagshipTransportLayout.TEN_SECONDS -> R.string.flagship_layout_ten_caption
                                         FlagshipTransportLayout.QUEUE_REPEAT -> R.string.flagship_layout_queue_repeat_caption
                                     }
