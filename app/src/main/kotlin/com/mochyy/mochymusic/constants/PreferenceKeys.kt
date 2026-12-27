@@ -848,12 +848,20 @@ val FlagshipBackgroundStyleKey = stringPreferencesKey("flagshipBackgroundStyle")
 
 // how the new flagship lays out its play buttons
 enum class FlagshipTransportLayout {
+    // straight sides, square-ended pause bars and skips that touch
+    BOLD,
     // back, play and next, wide apart with nothing round them
     THREE,
     // ten seconds back and forward on the outside, play in a white circle
     TEN_SECONDS,
     // queue and repeat on the outside, play in a white circle
-    QUEUE_REPEAT,
+    QUEUE_REPEAT;
+
+    val hasOuterButtons: Boolean get() = this == TEN_SECONDS || this == QUEUE_REPEAT
+
+    companion object {
+        val Default = BOLD
+    }
 }
 
 val FlagshipTransportLayoutKey = stringPreferencesKey("flagshipTransportLayout")
