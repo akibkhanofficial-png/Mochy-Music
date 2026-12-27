@@ -87,6 +87,7 @@ import com.mochyy.mochymusic.eq.audio.AudioTap
 import com.mochyy.mochymusic.ui.component.AppSwitch
 import com.mochyy.mochymusic.ui.component.DefaultPlayerSeekBarSlider
 import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
+import com.mochyy.mochymusic.ui.component.LocalSettingsScroll
 import com.mochyy.mochymusic.ui.component.damageBoundary
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import kotlinx.coroutines.flow.first
@@ -452,12 +453,16 @@ fun rememberPicturesHeld(onScreen: State<Boolean>): State<Boolean> {
     }
 }
 
+// while a settings page scrolls, live artwork steps at no more than 100 fps.
+private const val ScrollingStepNanos = 10_000_000L
+
 /** seconds, advancing every frame while the picture is free to move, or checking back a few times a second when moving says no */
 @Composable
 fun rememberLabTime(held: State<Boolean>, moving: () -> Boolean = { true }): State<Float> {
     val time = remember { mutableFloatStateOf(0f) }
     val currentMoving by androidx.compose.runtime.rememberUpdatedState(moving)
-    LaunchedEffect(held) {
+    val page = LocalSettingsScroll.current
+    LaunchedEffect(held, page) {
         var last = 0L
         while (true) {
             if (held.value) {
@@ -470,6 +475,7 @@ fun rememberLabTime(held: State<Boolean>, moving: () -> Boolean = { true }): Sta
                 continue
             }
             withFrameNanos { now ->
+                if (page?.isMoving == true && last != 0L && now - last < ScrollingStepNanos) return@withFrameNanos
                 if (last != 0L) time.floatValue += ((now - last) / 1e9f).coerceAtMost(0.05f)
                 last = now
             }

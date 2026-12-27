@@ -29,7 +29,9 @@ object SettingsHighlight {
 }
 
 // a page's scroll and how much of its top a fixed header covers, so a highlighted row can bring itself just under it
-class SettingsScroll(val state: ScrollState, val clearTop: Dp)
+class SettingsScroll(val state: ScrollState, val clearTop: Dp) {
+    val isMoving: Boolean get() = state.isScrollInProgress
+}
 
 val LocalSettingsScroll = staticCompositionLocalOf<SettingsScroll?> { null }
 
