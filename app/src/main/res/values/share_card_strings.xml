@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="song_share_editor_hint_card_only">Customize the card background and appearance</string>
+    <string name="song_share_card_bg">Card background</string>
+    <string name="song_share_card_only">Share card only</string>
+    <string name="song_share_card_only_hint">Share the animated card without the lyrics layout</string>
+    <string name="song_share_card_bg_colour">Solid colour</string>
+    <string name="song_share_card_bg_blurred">Blurred cover</string>
+    <string name="song_share_card_bg_liquid">Liquid cover</string>
+    <string name="song_share_card_bg_moving">Moving cover</string>
+    <string name="song_share_card_bg_music_video">Music video</string>
+    <string name="song_share_card_bg_own_video">Your video</string>
+</resources>
