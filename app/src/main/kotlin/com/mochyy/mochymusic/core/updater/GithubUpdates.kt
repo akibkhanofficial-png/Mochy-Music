@@ -114,7 +114,9 @@ private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
     val result = deferred.await()
     synchronized(cacheLock) {
         if (inFlight === deferred) inFlight = null
-        if (result.isSuccess) {
+        // A published release can briefly have no downloadable APK while its release workflow uploads it.
+        // Never cache an empty successful result, or the updater can hide that release for the full TTL.
+        if (result.isSuccess && !result.getOrNull().isNullOrEmpty()) {
             cachedResult = result
             cachedAt = System.currentTimeMillis()
         }
