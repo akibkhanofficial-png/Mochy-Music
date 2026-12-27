@@ -95,6 +95,7 @@ fun StudioSheets(
                             TwoLines(
                                 stringResource(
                                     when (layout) {
+                                        FlagshipTransportLayout.BOLD -> R.string.flagship_layout_bold
                                         FlagshipTransportLayout.THREE -> R.string.flagship_layout_three
                                         FlagshipTransportLayout.TEN_SECONDS -> R.string.flagship_layout_ten
                                         FlagshipTransportLayout.QUEUE_REPEAT -> R.string.flagship_layout_queue_repeat
