@@ -79,11 +79,8 @@ object BlurEffectCache {
     }
 
     /** The radius [get] actually blurs by: clamped on API <= 34 unless [allowLargeRadius]. */
-    fun effectiveRadius(radius: Float, allowLargeRadius: Boolean = false): Float = when {
-        else -> radius
-        Build.VERSION.SDK_INT <= 34 && !allowLargeRadius -> radius.coerceAtMost(54f)
-        else -> radius
-    }
+    fun effectiveRadius(radius: Float, allowLargeRadius: Boolean = false): Float =
+        if (Build.VERSION.SDK_INT <= 34 && !allowLargeRadius) radius.coerceAtMost(54f) else radius
 
     /** [radius] rounded to the step [get] caches by, so a cache keyed on it matches [get]'s. */
     fun quantize(radius: Float): Float {
