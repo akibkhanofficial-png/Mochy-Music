@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "433704599450",
+    "project_id": "melody-sterm-together",
+    "storage_bucket": "melody-sterm-together.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:433704599450:android:d0b77bcc4ad6040d0dc423",
+        "android_client_info": {"package_name": "com.mochyy.mochymusic"}
+      },
+      "oauth_client": [],
+      "api_key": [{"current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"}],
+      "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:433704599450:android:78e62970b64068310dc423",
+        "android_client_info": {"package_name": "com.mochyy.mochymusic.debug"}
+      },
+      "oauth_client": [],
+      "api_key": [{"current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"}],
+      "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+    }
+  ],
+  "configuration_version": "1"
+}
