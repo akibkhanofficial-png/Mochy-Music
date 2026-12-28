@@ -2131,7 +2131,10 @@ private fun CoverCanvasLayer(
             onPlayingSize = { playingSide = it },
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = sheetFade(progressProvider()) }
+                .graphicsLayer {
+                    // Hide the live canvas as the lyrics page slides over the cover.
+                    alpha = sheetFade(progressProvider()) * (1f - lyricsProgressProvider()).coerceIn(0f, 1f)
+                }
                 // recorded only once it has a frame, until then the mirror keeps the last song's
                 .then(if (mirror != null) Modifier.glassRoot(mirror.glass, isActive = { playing && mirror.ready }) else Modifier)
         )
