@@ -87,15 +87,24 @@ suspend fun findOfficialMusicVideoId(title: String, artist: String): String? {
     val normalizedTitle = normalizeCanvasSongTitle(title)
     val normalizedArtist = normalizeCanvasArtistName(artist)
 
-    val match = results
+    val matchingVideos = results
         .filterIsInstance<SongItem>()
-        .filter { it.musicVideoType == MUSIC_VIDEO_TYPE_OMV }
-        .firstOrNull { candidate ->
+        .filter { candidate ->
             val candidateTitle = normalizeCanvasSongTitle(candidate.title)
             val candidateArtist = normalizeCanvasArtistName(candidate.artists.joinToString { it.name })
-            (candidateTitle.contains(normalizedTitle, ignoreCase = true) || normalizedTitle.contains(candidateTitle, ignoreCase = true)) &&
-                (candidateArtist.contains(normalizedArtist, ignoreCase = true) || normalizedArtist.contains(candidateArtist, ignoreCase = true))
+            candidateTitle.isNotBlank() && candidateArtist.isNotBlank() &&
+                (candidateTitle == normalizedTitle ||
+                    candidateTitle.contains(normalizedTitle, ignoreCase = true) ||
+                    normalizedTitle.contains(candidateTitle, ignoreCase = true)) &&
+                (candidateArtist == normalizedArtist ||
+                    candidateArtist.contains(normalizedArtist, ignoreCase = true) ||
+                    normalizedArtist.contains(candidateArtist, ignoreCase = true))
         }
+
+    // Prefer a labelled official music video, but don't leave the Video switch empty when
+    // YouTube returns the same song and artist as a regular video result instead.
+    val match = matchingVideos.firstOrNull { it.musicVideoType == MUSIC_VIDEO_TYPE_OMV }
+        ?: matchingVideos.firstOrNull()
     OfficialVideoIdCache.put(key, match?.id)
     return match?.id
 }
