@@ -264,7 +264,13 @@ extensions.configure<ApplicationExtension> {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("debug")
+            // Use the official persistent certificate on trusted CI builds.
+            // Local builds and external PRs without release secrets keep the normal debug key.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
 
         // Release-identical performance with the profiler still attachable.
