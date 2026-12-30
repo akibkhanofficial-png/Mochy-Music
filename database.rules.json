@@ -3,12 +3,18 @@
     "togetherRooms": {
       "$roomCode": {
         ".read": "auth != null && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('guestUid').val())",
-        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid && newData.child('guestUid').val() === '') || (data.exists() && (auth.uid === data.child('hostUid').val() || auth.uid === data.child('guestUid').val() || (data.child('guestUid').val() === '' && newData.child('guestUid').val() === auth.uid && newData.child('hostUid').val() === data.child('hostUid').val()))))",
-        ".validate": "$roomCode.matches(/^[0-9]{6}$/) && newData.hasChildren(['hostUid', 'guestUid', 'controlMode', 'status', 'createdAt']) && newData.child('hostUid').isString() && newData.child('guestUid').isString() && (newData.child('guestUid').val() === '' || newData.child('guestUid').val() !== newData.child('hostUid').val()) && (newData.child('controlMode').val() === 'SHARED' || newData.child('controlMode').val() === 'HOST_ONLY') && (newData.child('status').val() === 'waiting' || newData.child('status').val() === 'active')",
+        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid && newData.child('guestUid').val() === ''",
+        ".validate": "$roomCode.matches(/^[0-9]{6}$/) && newData.hasChildren(['hostUid', 'guestUid', 'controlMode', 'status', 'createdAt']) && newData.child('hostUid').isString() && newData.child('guestUid').isString() && (newData.child('guestUid').val() === '' || newData.child('guestUid').val() !== newData.child('hostUid').val()) && (newData.child('controlMode').val() === 'SHARED' || newData.child('controlMode').val() === 'HOST_ONLY') && newData.child('status').val() === 'waiting'",
         "hostUid": { ".validate": "newData.isString() && newData.val().length > 0 && (!data.exists() || newData.val() === data.val())" },
-        "guestUid": { ".validate": "newData.isString() && (newData.val() === '' || newData.val() !== newData.parent().child('hostUid').val()) && (!data.exists() || data.val() === '' || newData.val() === data.val())" },
-        "controlMode": { ".write": "auth != null && auth.uid === data.parent().child('hostUid').val()", ".validate": "newData.val() === 'SHARED' || newData.val() === 'HOST_ONLY'" },
-        "status": { ".validate": "newData.val() === 'waiting' || newData.val() === 'active'" },
+        "guestUid": {
+          ".write": "auth != null && data.val() === '' && newData.val() === auth.uid && newData.parent().child('hostUid').val() !== auth.uid",
+          ".validate": "newData.isString() && (newData.val() === '' || newData.val() !== newData.parent().child('hostUid').val()) && (!data.exists() || data.val() === '' || newData.val() === data.val())"
+        },
+        "controlMode": {
+          ".write": "auth != null && auth.uid === data.parent().child('hostUid').val()",
+          ".validate": "newData.val() === 'SHARED' || newData.val() === 'HOST_ONLY'"
+        },
+        "status": { ".validate": "newData.val() === 'waiting'" },
         "createdAt": { ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())" },
         "playback": {
           ".write": "auth != null && (auth.uid === data.parent().child('hostUid').val() || (auth.uid === data.parent().child('guestUid').val() && data.parent().child('controlMode').val() === 'SHARED'))",

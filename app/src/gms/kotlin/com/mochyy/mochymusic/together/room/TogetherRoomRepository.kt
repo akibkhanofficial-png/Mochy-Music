@@ -66,14 +66,12 @@ object TogetherRoomRepository {
         val uid = requireUid()
         val code = rawCode.trim()
         require(code.matches(Regex("[0-9]{6}"))) { "Enter the six-digit room code." }
-        val committed = transact(rooms.child(code)) { current ->
-            val host = current.child("hostUid").value as? String ?: return@transact false
-            val guest = current.child("guestUid").value as? String
-            if (host == uid) return@transact true
-            if (!guest.isNullOrBlank() && guest != uid) return@transact false
-            current.child("guestUid").value = uid
-            current.child("status").value = "active"
-            true
+        val committed = transact(rooms.child(code).child("guestUid")) { current ->
+            val guest = current.value as? String
+            if (guest.isNullOrBlank() || guest == uid) {
+                current.value = uid
+                true
+            } else false
         }
         if (!committed) throw IllegalStateException("Room not found or both places are already occupied.")
         return readRoom(code) ?: error("Joined room could not be loaded.")
