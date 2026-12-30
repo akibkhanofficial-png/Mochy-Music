@@ -8,6 +8,8 @@ import com.google.firebase.auth.FirebaseUser
  * Together can still show its unavailable state without linking GMS-only libraries.
  */
 object TogetherGoogleSignIn {
+    fun currentUser(): FirebaseUser? = null
+
     suspend fun signIn(activity: Activity): FirebaseUser {
         throw UnsupportedOperationException("Google sign-in is available in the GMS build only.")
     }
