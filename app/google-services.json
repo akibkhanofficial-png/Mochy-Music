@@ -8,20 +8,76 @@
     {
       "client_info": {
         "mobilesdk_app_id": "1:433704599450:android:d0b77bcc4ad6040d0dc423",
-        "android_client_info": {"package_name": "com.mochyy.mochymusic"}
+        "android_client_info": {
+          "package_name": "com.mochyy.mochymusic"
+        }
       },
-      "oauth_client": [],
-      "api_key": [{"current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"}],
-      "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+      "oauth_client": [
+        {
+          "client_id": "433704599450-ftu42jlhfmarn6d2kvbimumsejmt003t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mochyy.mochymusic",
+            "certificate_hash": "d3cc3f3b5b0afdb1dcd50208ebd1daf0d32d0aa5"
+          }
+        },
+        {
+          "client_id": "433704599450-tq5309fbm32batai9hpcfkpvuhpbdccu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "433704599450-tq5309fbm32batai9hpcfkpvuhpbdccu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     },
     {
       "client_info": {
         "mobilesdk_app_id": "1:433704599450:android:78e62970b64068310dc423",
-        "android_client_info": {"package_name": "com.mochyy.mochymusic.debug"}
+        "android_client_info": {
+          "package_name": "com.mochyy.mochymusic.debug"
+        }
       },
-      "oauth_client": [],
-      "api_key": [{"current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"}],
-      "services": {"appinvite_service": {"other_platform_oauth_client": []}}
+      "oauth_client": [
+        {
+          "client_id": "433704599450-01giensf0d7mdsf32c6h07o5p7qpr0sa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mochyy.mochymusic.debug",
+            "certificate_hash": "d3cc3f3b5b0afdb1dcd50208ebd1daf0d32d0aa5"
+          }
+        },
+        {
+          "client_id": "433704599450-tq5309fbm32batai9hpcfkpvuhpbdccu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKouUkr2HO3E86rI8IUuUgnIrZ8SrPY7A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "433704599450-tq5309fbm32batai9hpcfkpvuhpbdccu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
