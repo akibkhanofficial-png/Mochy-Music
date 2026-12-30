@@ -456,6 +456,11 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.database)
     "gmsImplementation"(libs.firebase.messaging)
+    // Google account picker is only shipped in the GMS build; FOSS keeps a no-GMS fallback.
+    "gmsImplementation"(libs.androidx.credentials)
+    "gmsImplementation"(libs.androidx.credentials.play.services)
+    "gmsImplementation"(libs.googleid)
+    "gmsImplementation"(libs.coroutines.play.services)
 
     implementation(libs.guava)
     implementation(libs.coroutines.guava)
