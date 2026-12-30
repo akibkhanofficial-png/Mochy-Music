@@ -6,7 +6,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
 import java.security.SecureRandom
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -82,9 +82,9 @@ object TogetherRoomRepository {
     suspend fun setControlMode(code: String, mode: TogetherControlMode) {
         val uid = requireUid()
         val ref = rooms.child(code)
-        val host = ref.child("hostUid").get().awaitValue()?.getValue(String::class.java)
+        val host = ref.child("hostUid").get().await().getValue(String::class.java)
         require(host == uid) { "Only the room host can change the control mode." }
-        ref.child("controlMode").setValue(mode.name).awaitValue()
+        ref.child("controlMode").setValue(mode.name).await()
     }
 
     suspend fun updatePlayback(
@@ -100,11 +100,11 @@ object TogetherRoomRepository {
             "updatedAt" to System.currentTimeMillis(),
         )
         if (!songId.isNullOrBlank()) payload["songId"] = songId
-        rooms.child(code).child("playback").updateChildren(payload).awaitValue()
+        rooms.child(code).child("playback").updateChildren(payload).await()
     }
 
     suspend fun readRoom(code: String): TogetherRoom? {
-        val snapshot = rooms.child(code).get().awaitValue() ?: return null
+        val snapshot = rooms.child(code).get().await()
         val host = snapshot.child("hostUid").getValue(String::class.java) ?: return null
         val guest = snapshot.child("guestUid").getValue(String::class.java)?.takeIf { it.isNotBlank() }
         val mode = runCatching {
@@ -140,27 +140,5 @@ object TogetherRoomRepository {
         }, false)
     }
 
-    private suspend fun com.google.firebase.database.DatabaseReference.awaitValue(): DataSnapshot? =
-        suspendCancellableCoroutine { continuation ->
-            get().addOnSuccessListener { if (continuation.isActive) continuation.resume(it) }
-                .addOnFailureListener { if (continuation.isActive) continuation.resumeWithException(it) }
-        }
 
-    private suspend fun com.google.firebase.database.DatabaseReference.setValue(value: Any).awaitValue() =
-        suspendCancellableCoroutine<Unit> { continuation ->
-            setValue(value) { error, _ ->
-                if (!continuation.isActive) return@setValue
-                if (error != null) continuation.resumeWithException(error.toException())
-                else continuation.resume(Unit)
-            }
-        }
-
-    private suspend fun com.google.firebase.database.DatabaseReference.updateChildren(values: Map<String, Any>).awaitValue() =
-        suspendCancellableCoroutine<Unit> { continuation ->
-            updateChildren(values) { error, _ ->
-                if (!continuation.isActive) return@updateChildren
-                if (error != null) continuation.resumeWithException(error.toException())
-                else continuation.resume(Unit)
-            }
-        }
 }
