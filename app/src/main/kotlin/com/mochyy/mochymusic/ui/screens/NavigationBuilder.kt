@@ -105,6 +105,7 @@ import com.mochyy.mochymusic.ui.screens.search.SearchScreen
 import com.mochyy.mochymusic.utils.rememberEnumPreference
 import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.ui.screens.settings.ProfileScreen
+import com.mochyy.mochymusic.ui.screens.together.TogetherScreen
 import com.mochyy.mochymusic.ui.screens.library.LibraryAlbumsScreen
 import com.mochyy.mochymusic.ui.screens.SectionDetailScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -389,6 +390,8 @@ fun NavGraphBuilder.navigationBuilder(
     composable(Screens.Settings.route) {
         ProfileScreen(navController = navController)
     }
+
+    composable("together") { TogetherScreen(navController = navController) }
 
     composable("stats") {
         com.mochyy.mochymusic.ui.screens.recap.StatsScreen(navController = navController)
