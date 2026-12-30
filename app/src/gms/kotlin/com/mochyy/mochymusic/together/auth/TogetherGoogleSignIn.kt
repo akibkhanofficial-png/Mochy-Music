@@ -18,6 +18,8 @@ import kotlinx.coroutines.tasks.await
  * the app uses Firebase UID as its stable identity and never treats an email as an account key.
  */
 object TogetherGoogleSignIn {
+    fun currentUser(): FirebaseUser? = FirebaseAuth.getInstance().currentUser
+
     suspend fun signIn(activity: Activity): FirebaseUser {
         val credentialManager = CredentialManager.create(activity)
         val googleOption = GetGoogleIdOption.Builder()
