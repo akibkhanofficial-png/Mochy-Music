@@ -7,8 +7,8 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.MutableData
 import com.google.firebase.database.Transaction
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.security.SecureRandom
-import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 enum class TogetherControlMode { SHARED, HOST_ONLY }
