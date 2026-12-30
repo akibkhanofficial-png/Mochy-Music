@@ -7,6 +7,7 @@
         ".validate": "$roomCode.matches(/^[0-9]{6}$/) && newData.hasChildren(['hostUid', 'guestUid', 'controlMode', 'status', 'createdAt']) && newData.child('hostUid').isString() && newData.child('guestUid').isString() && (newData.child('guestUid').val() === '' || newData.child('guestUid').val() !== newData.child('hostUid').val()) && (newData.child('controlMode').val() === 'SHARED' || newData.child('controlMode').val() === 'HOST_ONLY') && newData.child('status').val() === 'waiting'",
         "hostUid": { ".validate": "newData.isString() && newData.val().length > 0 && (!data.exists() || newData.val() === data.val())" },
         "guestUid": {
+          ".read": "auth != null && (data.val() === '' || auth.uid === data.val() || auth.uid === data.parent().child('hostUid').val())",
           ".write": "auth != null && data.val() === '' && newData.val() === auth.uid && newData.parent().child('hostUid').val() !== auth.uid",
           ".validate": "newData.isString() && (newData.val() === '' || newData.val() !== newData.parent().child('hostUid').val()) && (!data.exists() || data.val() === '' || newData.val() === data.val())"
         },
