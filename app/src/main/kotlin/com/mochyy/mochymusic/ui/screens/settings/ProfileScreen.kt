@@ -791,6 +791,8 @@ fun ProfileScreen(navController: NavController) {
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
                         Spacer(Modifier.height(16.dp))
+                        OpenTogetherRow(onClick = { navController.navigate("together") })
+                        Spacer(Modifier.height(12.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
@@ -1255,6 +1257,32 @@ private fun DiscordCard(onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+@Composable
+private fun OpenTogetherRow(onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(PageCard)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+    ) {
+        Box(
+            modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0xFFB9A2FF)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_mochy_mark), contentDescription = null, tint = Color(0xFF232323), modifier = Modifier.size(18.dp))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Listen Together", style = PageTitle.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
+            Text("Connect with your partner", style = TextStyle(fontFamily = InterFontFamily, fontSize = 11.sp, color = Color(0xFF8A8A8A)))
+        }
     }
 }
 
