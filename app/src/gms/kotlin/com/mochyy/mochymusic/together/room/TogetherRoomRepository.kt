@@ -133,7 +133,7 @@ object TogetherRoomRepository {
             ) {
                 if (!continuation.isActive) return
                 if (error != null) continuation.resumeWithException(error.toException())
-                else continuation.resume(committed)
+                else continuation.resumeWith(Result.success(committed))
             }
         }, false)
     }
