@@ -9,6 +9,7 @@ import com.google.firebase.database.Transaction
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.security.SecureRandom
+import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 enum class TogetherControlMode { SHARED, HOST_ONLY }
@@ -133,10 +134,8 @@ object TogetherRoomRepository {
             ) {
                 if (!continuation.isActive) return
                 if (error != null) continuation.resumeWithException(error.toException())
-                else continuation.resumeWith(Result.success(committed))
+                else continuation.resume(committed) { _, _, _ -> }
             }
         }, false)
     }
-
-
 }
